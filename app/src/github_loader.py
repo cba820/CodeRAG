@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import httpx
 
@@ -19,22 +19,22 @@ class GitHubRepoLoader:
     def _client(self) -> httpx.Client:
         return httpx.Client(base_url=self.settings.github_api_url, headers=self.headers, timeout=30.0)
 
-    def _get_repo(self, client: httpx.Client, owner: str, repo: str) -> Dict[str, Any]:
+    def _get_repo(self, client: httpx.Client, owner: str, repo: str) -> dict[str, Any]:
         response = client.get(f'/repos/{owner}/{repo}')
         response.raise_for_status()
         return response.json()
 
-    def _get_tree(self, client: httpx.Client, owner: str, repo: str, ref: str) -> Dict[str, Any]:
+    def _get_tree(self, client: httpx.Client, owner: str, repo: str, ref: str) -> dict[str, Any]:
         response = client.get(f'/repos/{owner}/{repo}/git/trees/{ref}', params={'recursive': '1'})
         response.raise_for_status()
         return response.json()
 
-    def _get_blob(self, client: httpx.Client, owner: str, repo: str, sha: str) -> Dict[str, Any]:
+    def _get_blob(self, client: httpx.Client, owner: str, repo: str, sha: str) -> dict[str, Any]:
         response = client.get(f'/repos/{owner}/{repo}/git/blobs/{sha}')
         response.raise_for_status()
         return response.json()
 
-    def load_repository(self, repo_url: str, ref: Optional[str] = None) -> Dict[str, Any]:
+    def load_repository(self, repo_url: str, ref: str | None = None) -> dict[str, Any]:
         owner, repo = parse_github_repo_url(repo_url)
         repo_key = f'{owner}/{repo}'
 
@@ -43,7 +43,7 @@ class GitHubRepoLoader:
             selected_ref = ref or self.settings.default_github_branch or repo_data.get('default_branch') or 'main'
             tree_data = self._get_tree(client, owner, repo, selected_ref)
 
-            documents: List[Dict[str, Any]] = []
+            documents: list[dict[str, Any]] = []
             for node in tree_data.get('tree', []):
                 if node.get('type') != 'blob':
                     continue

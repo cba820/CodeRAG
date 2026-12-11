@@ -1,25 +1,19 @@
+import json
 import logging
 import time
 import uuid
-from typing import List, Optional, TypedDict
-import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import TypedDict
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import ORJSONResponse
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 from langgraph.graph import END, StateGraph
 
-import httpx
-
 from .indexer import RepoIndexer
 from .models import (
-    ChatCompletionChoice,
-    ChatCompletionRequest,
-    ChatCompletionResponse,
-    ChatCompletionUsage,
-    ChoiceMessage,
     ReindexRepoRequest,
     ReindexRequest,
     RetrievedChunk,
@@ -42,7 +36,7 @@ retriever = CodeRetriever(settings)
 
 class GraphState(TypedDict):
     question: str
-    chunks: List[RetrievedChunk]
+    chunks: list[RetrievedChunk]
     context: str
     answer: str
     model: str
@@ -57,7 +51,7 @@ No inventes APIs, clases ni flujos.
 """
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def log_event(event: str, **kwargs):
@@ -191,7 +185,7 @@ def health():
 
 
 @app.post('/admin/reindex')
-def reindex_all(request: Optional[ReindexRequest] = None):
+def reindex_all(request: ReindexRequest | None = None):
     started = time.perf_counter()
     payload = request or ReindexRequest()
 
@@ -217,7 +211,7 @@ def reindex_all(request: Optional[ReindexRequest] = None):
 
 
 @app.post('/admin/reindex/{repo_name}')
-def reindex_one(repo_name: str, request: Optional[ReindexRepoRequest] = None):
+def reindex_one(repo_name: str, request: ReindexRepoRequest | None = None):
     started = time.perf_counter()
     payload = request or ReindexRepoRequest()
 
@@ -355,12 +349,12 @@ async def chat_completions(request: Request):
             },
         }
 
-    except httpx.ReadTimeout:
+    except httpx.ReadTimeout as exc:
         logger.exception("Timeout llamando a Ollama")
         raise HTTPException(
             status_code=504,
             detail="Ollama tardó demasiado en responder. Sube el timeout o usa un modelo más liviano.",
-        )
+        ) from exc
     except Exception as exc:
         logger.exception("Error procesando /v1/chat/completions")
         raise HTTPException(status_code=500, detail=str(exc)) from exc

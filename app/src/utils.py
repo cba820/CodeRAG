@@ -2,9 +2,7 @@ import base64
 import hashlib
 import re
 from pathlib import Path
-from typing import Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
-
 
 EXTENSION_LANGUAGE_MAP = {
     '.py': 'python',
@@ -33,7 +31,7 @@ def detect_language(path: str) -> str:
     return EXTENSION_LANGUAGE_MAP.get(Path(path).suffix.lower(), 'text')
 
 
-def should_skip_path(path: str, include_extensions: List[str], exclude_dirs: List[str]) -> bool:
+def should_skip_path(path: str, include_extensions: list[str], exclude_dirs: list[str]) -> bool:
     normalized = path.replace('\\', '/')
     parts = normalized.split('/')
     if any(part in exclude_dirs for part in parts):
@@ -44,7 +42,7 @@ def should_skip_path(path: str, include_extensions: List[str], exclude_dirs: Lis
     return False
 
 
-def extract_symbol_hint(text: str, language: str) -> Optional[str]:
+def extract_symbol_hint(text: str, language: str) -> str | None:
     patterns = {
         'python': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^def\s+([A-Za-z_][A-Za-z0-9_]*)'],
         'javascript': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^function\s+([A-Za-z_][A-Za-z0-9_]*)', r'^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\('],
@@ -65,7 +63,7 @@ def extract_symbol_hint(text: str, language: str) -> Optional[str]:
 
 
 class SimpleChunk:
-    def __init__(self, text: str, start_line: int, end_line: int, symbol: Optional[str] = None):
+    def __init__(self, text: str, start_line: int, end_line: int, symbol: str | None = None):
         self.text = text
         self.start_line = start_line
         self.end_line = end_line
@@ -73,13 +71,13 @@ class SimpleChunk:
 
 
 
-def chunk_text(text: str, chunk_size: int, chunk_overlap: int, language: str) -> List[SimpleChunk]:
+def chunk_text(text: str, chunk_size: int, chunk_overlap: int, language: str) -> list[SimpleChunk]:
     lines = text.splitlines()
     if not lines:
         return []
 
-    chunks: List[SimpleChunk] = []
-    current_lines: List[str] = []
+    chunks: list[SimpleChunk] = []
+    current_lines: list[str] = []
     current_start = 1
     current_chars = 0
 
@@ -98,7 +96,7 @@ def chunk_text(text: str, chunk_size: int, chunk_overlap: int, language: str) ->
                 )
             if chunk_overlap > 0:
                 overlap_chars = 0
-                overlap_lines: List[str] = []
+                overlap_lines: list[str] = []
                 overlap_start = idx
                 for back_idx in range(len(current_lines) - 1, -1, -1):
                     candidate = current_lines[back_idx]
@@ -141,7 +139,7 @@ def decode_github_blob_content(base64_text: str) -> str:
 
 
 
-def parse_github_repo_url(repo_url: str) -> Tuple[str, str]:
+def parse_github_repo_url(repo_url: str) -> tuple[str, str]:
     url = repo_url.strip()
     if url.endswith('.git'):
         url = url[:-4]

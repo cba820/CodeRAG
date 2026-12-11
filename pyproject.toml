@@ -1,0 +1,44 @@
+# Tooling configuration only. The application itself is packaged and run as a
+# Docker image (see app/Dockerfile); its runtime dependencies live in
+# app/requirements.txt and the test/lint dependencies in requirements-dev.txt.
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+# The API is imported as the "src" package from app/, exactly like uvicorn does
+# inside the container (`uvicorn src.main:app` with WORKDIR /app).
+pythonpath = ["app"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    # qdrant-client deprecates recreate_collection(); the indexer still uses it.
+    "ignore:`recreate_collection` method is deprecated:UserWarning",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["app", "tests"]
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "UP", # pyupgrade
+]
+ignore = [
+    # Line length is handled by `ruff format`; the remaining long lines are
+    # regular expressions and string literals that cannot be wrapped cleanly.
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.ruff.format]
+# The code base mixes single and double quotes; keep them as written instead of
+# rewriting every string literal.
+quote-style = "preserve"

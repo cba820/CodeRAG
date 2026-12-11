@@ -1,18 +1,18 @@
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
 
 class ReindexRequest(BaseModel):
     clear_collection: bool = True
-    local_repos: Optional[List[str]] = None
-    github_repos: Optional[List[str]] = None
+    local_repos: list[str] | None = None
+    github_repos: list[str] | None = None
 
 
 class ReindexRepoRequest(BaseModel):
     source: Literal['local', 'github'] = 'local'
-    github_url: Optional[str] = None
-    ref: Optional[str] = None
+    github_url: str | None = None
+    ref: str | None = None
     clear_existing_repo_points: bool = True
 
 
@@ -22,12 +22,12 @@ class ChatMessage(BaseModel):
 
 
 class ChatCompletionRequest(BaseModel):
-    model: Optional[str] = None
-    messages: List[ChatMessage]
-    temperature: Optional[float] = 0.1
-    max_tokens: Optional[int] = 1200
-    stream: Optional[bool] = False
-    metadata: Optional[Dict[str, Any]] = None
+    model: str | None = None
+    messages: list[ChatMessage]
+    temperature: float | None = 0.1
+    max_tokens: int | None = 1200
+    stream: bool | None = False
+    metadata: dict[str, Any] | None = None
 
 
 class ChoiceMessage(BaseModel):
@@ -52,11 +52,11 @@ class ChatCompletionResponse(BaseModel):
     object: str = 'chat.completion'
     created: int
     model: str
-    choices: List[ChatCompletionChoice]
+    choices: list[ChatCompletionChoice]
     usage: ChatCompletionUsage
 
 
 class RetrievedChunk(BaseModel):
     text: str
     score: float
-    payload: Dict[str, Any] = Field(default_factory=dict)
+    payload: dict[str, Any] = Field(default_factory=dict)

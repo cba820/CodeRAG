@@ -1,6 +1,7 @@
 import logging
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any
 
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qm
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 class RepoIndexer:
-    def __init__(self, settings: Optional[Settings] = None):
+    def __init__(self, settings: Settings | None = None):
         self.settings = settings or get_settings()
         self.embedder = SentenceTransformer(self.settings.embedding_model)
         self.embedding_size = self.embedder.get_sentence_embedding_dimension()
@@ -48,7 +49,7 @@ class RepoIndexer:
             ),
         )
 
-    def _iter_local_repo_documents(self, repo_name: str) -> Iterable[Dict[str, Any]]:
+    def _iter_local_repo_documents(self, repo_name: str) -> Iterable[dict[str, Any]]:
         repo_root = Path(self.settings.repos_root) / repo_name
         if not repo_root.exists() or not repo_root.is_dir():
             raise FileNotFoundError(f'No existe el repositorio local: {repo_root}')
@@ -75,10 +76,10 @@ class RepoIndexer:
                 'source_type': 'local',
             }
 
-    def _build_points_for_documents(self, documents: Iterable[Dict[str, Any]]) -> List[qm.PointStruct]:
-        points: List[qm.PointStruct] = []
-        texts: List[str] = []
-        metadata_batch: List[Dict[str, Any]] = []
+    def _build_points_for_documents(self, documents: Iterable[dict[str, Any]]) -> list[qm.PointStruct]:
+        points: list[qm.PointStruct] = []
+        texts: list[str] = []
+        metadata_batch: list[dict[str, Any]] = []
 
         for doc in documents:
             language = detect_language(doc['path'])
@@ -111,25 +112,25 @@ class RepoIndexer:
             return []
 
         vectors = self.embedder.encode(texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False)
-        for payload, vector in zip(metadata_batch, vectors):
+        for payload, vector in zip(metadata_batch, vectors, strict=True):
             point_id = sha1_as_int(f"{payload['repo']}::{payload['path']}::{payload['chunk_index']}::{payload['start_line']}::{payload['end_line']}")
             points.append(qm.PointStruct(id=point_id, vector=vector.tolist(), payload=payload))
         return points
 
-    def _upsert_points(self, points: List[qm.PointStruct]) -> int:
+    def _upsert_points(self, points: list[qm.PointStruct]) -> int:
         if not points:
             return 0
         self.qdrant.upsert(collection_name=self.settings.collection_name, points=points)
         return len(points)
 
-    def reindex_local_repo(self, repo_name: str, clear_existing_repo_points: bool = True) -> Dict[str, Any]:
+    def reindex_local_repo(self, repo_name: str, clear_existing_repo_points: bool = True) -> dict[str, Any]:
         if clear_existing_repo_points:
             self.delete_repo_points(repo_name)
         points = self._build_points_for_documents(self._iter_local_repo_documents(repo_name))
         count = self._upsert_points(points)
         return {'repo': repo_name, 'source': 'local', 'points_indexed': count}
 
-    def reindex_github_repo(self, github_url: str, ref: Optional[str] = None, clear_existing_repo_points: bool = True) -> Dict[str, Any]:
+    def reindex_github_repo(self, github_url: str, ref: str | None = None, clear_existing_repo_points: bool = True) -> dict[str, Any]:
         repo_payload = self.github_loader.load_repository(github_url, ref=ref)
         repo_name = repo_payload['repo']
         if clear_existing_repo_points:
@@ -144,11 +145,11 @@ class RepoIndexer:
             'github_url': github_url,
         }
 
-    def reindex_all(self, clear_collection: bool = True, local_repos: Optional[List[str]] = None, github_repos: Optional[List[str]] = None) -> Dict[str, Any]:
+    def reindex_all(self, clear_collection: bool = True, local_repos: list[str] | None = None, github_repos: list[str] | None = None) -> dict[str, Any]:
         if clear_collection:
             self.recreate_collection()
 
-        results: List[Dict[str, Any]] = []
+        results: list[dict[str, Any]] = []
         repo_root = Path(self.settings.repos_root)
 
         selected_local = local_repos

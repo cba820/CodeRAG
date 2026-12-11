@@ -218,14 +218,14 @@ Response (content abbreviated):
 retrieved context, the answer, and their sum; it is not the model's real token
 count.
 
-The answer is generated with a fixed system prompt that tells the model to use
+The model answers under a fixed system prompt that tells it to use
 only the retrieved context, to say so when it is not enough and to mention
 repository, path and lines. The prompt is written in Spanish and asks for the
 answer in Spanish, with a "Fuentes" (sources) section when context was found.
 
 | Status | When |
 | --- | --- |
-| `200` | Answer generated. |
+| `200` | Answer returned. |
 | `400` | Body is not valid JSON (`Invalid JSON body`), `messages` is missing or empty (`No messages provided`), or no user message has text (`No user message content provided`). |
 | `500` | Retrieval or generation failed (for example Qdrant unreachable or the model is not pulled in Ollama). `detail` holds the exception message. |
 | `504` | The call to Ollama raised a read timeout. |

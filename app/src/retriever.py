@@ -1,4 +1,3 @@
-
 from qdrant_client import QdrantClient
 from sentence_transformers import SentenceTransformer
 

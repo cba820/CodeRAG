@@ -50,6 +50,7 @@ Cuando puedas, menciona repo, ruta y líneas relevantes.
 No inventes APIs, clases ni flujos.
 """
 
+
 def now_iso() -> str:
     return datetime.now(UTC).isoformat()
 
@@ -119,7 +120,6 @@ def retrieve_node(state: GraphState) -> GraphState:
     return {**state, "chunks": chunks, "context": context}
 
 
-
 def answer_node(state: GraphState) -> GraphState:
     started = time.perf_counter()
 
@@ -152,10 +152,12 @@ def answer_node(state: GraphState) -> GraphState:
         prompt_preview=human_prompt[:2000],
     )
 
-    response = llm.invoke([
-        SystemMessage(content=SYSTEM_PROMPT),
-        HumanMessage(content=human_prompt),
-    ])
+    response = llm.invoke(
+        [
+            SystemMessage(content=SYSTEM_PROMPT),
+            HumanMessage(content=human_prompt),
+        ]
+    )
 
     answer = response.content if isinstance(response.content, str) else str(response.content)
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
@@ -359,15 +361,7 @@ async def chat_completions(request: Request):
         logger.exception("Error procesando /v1/chat/completions")
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
+
 @app.get("/v1/models")
 def list_models():
-    return {
-        "object": "list",
-        "data": [
-            {
-                "id": settings.chat_model,
-                "object": "model",
-                "owned_by": "local"
-            }
-        ]
-    }
+    return {"object": "list", "data": [{"id": settings.chat_model, "object": "model", "owned_by": "local"}]}

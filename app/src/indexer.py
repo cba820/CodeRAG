@@ -43,9 +43,7 @@ class RepoIndexer:
         self.qdrant.delete(
             collection_name=self.settings.collection_name,
             points_selector=qm.FilterSelector(
-                filter=qm.Filter(
-                    must=[qm.FieldCondition(key='repo', match=qm.MatchValue(value=repo_name))]
-                )
+                filter=qm.Filter(must=[qm.FieldCondition(key='repo', match=qm.MatchValue(value=repo_name))])
             ),
         )
 
@@ -113,7 +111,9 @@ class RepoIndexer:
 
         vectors = self.embedder.encode(texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False)
         for payload, vector in zip(metadata_batch, vectors, strict=True):
-            point_id = sha1_as_int(f"{payload['repo']}::{payload['path']}::{payload['chunk_index']}::{payload['start_line']}::{payload['end_line']}")
+            point_id = sha1_as_int(
+                f"{payload['repo']}::{payload['path']}::{payload['chunk_index']}::{payload['start_line']}::{payload['end_line']}"
+            )
             points.append(qm.PointStruct(id=point_id, vector=vector.tolist(), payload=payload))
         return points
 
@@ -130,7 +130,9 @@ class RepoIndexer:
         count = self._upsert_points(points)
         return {'repo': repo_name, 'source': 'local', 'points_indexed': count}
 
-    def reindex_github_repo(self, github_url: str, ref: str | None = None, clear_existing_repo_points: bool = True) -> dict[str, Any]:
+    def reindex_github_repo(
+        self, github_url: str, ref: str | None = None, clear_existing_repo_points: bool = True
+    ) -> dict[str, Any]:
         repo_payload = self.github_loader.load_repository(github_url, ref=ref)
         repo_name = repo_payload['repo']
         if clear_existing_repo_points:
@@ -145,7 +147,9 @@ class RepoIndexer:
             'github_url': github_url,
         }
 
-    def reindex_all(self, clear_collection: bool = True, local_repos: list[str] | None = None, github_repos: list[str] | None = None) -> dict[str, Any]:
+    def reindex_all(
+        self, clear_collection: bool = True, local_repos: list[str] | None = None, github_repos: list[str] | None = None
+    ) -> dict[str, Any]:
         if clear_collection:
             self.recreate_collection()
 

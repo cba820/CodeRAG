@@ -45,11 +45,25 @@ def should_skip_path(path: str, include_extensions: list[str], exclude_dirs: lis
 def extract_symbol_hint(text: str, language: str) -> str | None:
     patterns = {
         'python': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^def\s+([A-Za-z_][A-Za-z0-9_]*)'],
-        'javascript': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^function\s+([A-Za-z_][A-Za-z0-9_]*)', r'^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\('],
-        'typescript': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^function\s+([A-Za-z_][A-Za-z0-9_]*)', r'^export\s+class\s+([A-Za-z_][A-Za-z0-9_]*)'],
-        'csharp': [r'^(?:public|private|internal|protected)?\s*class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^(?:public|private|internal|protected)?\s*(?:async\s+)?(?:static\s+)?[A-Za-z_<>,\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\('],
+        'javascript': [
+            r'^class\s+([A-Za-z_][A-Za-z0-9_]*)',
+            r'^function\s+([A-Za-z_][A-Za-z0-9_]*)',
+            r'^const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\(',
+        ],
+        'typescript': [
+            r'^class\s+([A-Za-z_][A-Za-z0-9_]*)',
+            r'^function\s+([A-Za-z_][A-Za-z0-9_]*)',
+            r'^export\s+class\s+([A-Za-z_][A-Za-z0-9_]*)',
+        ],
+        'csharp': [
+            r'^(?:public|private|internal|protected)?\s*class\s+([A-Za-z_][A-Za-z0-9_]*)',
+            r'^(?:public|private|internal|protected)?\s*(?:async\s+)?(?:static\s+)?[A-Za-z_<>,\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(',
+        ],
         'go': [r'^type\s+([A-Za-z_][A-Za-z0-9_]*)\s+struct', r'^func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\('],
-        'java': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^(?:public|private|protected)?\s*[A-Za-z_<>,\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\('],
+        'java': [
+            r'^class\s+([A-Za-z_][A-Za-z0-9_]*)',
+            r'^(?:public|private|protected)?\s*[A-Za-z_<>,\[\]]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(',
+        ],
         'kotlin': [r'^class\s+([A-Za-z_][A-Za-z0-9_]*)', r'^fun\s+([A-Za-z_][A-Za-z0-9_]*)\s*\('],
     }
     candidates = patterns.get(language, [])
@@ -68,7 +82,6 @@ class SimpleChunk:
         self.start_line = start_line
         self.end_line = end_line
         self.symbol = symbol
-
 
 
 def chunk_text(text: str, chunk_size: int, chunk_overlap: int, language: str) -> list[SimpleChunk]:
@@ -133,10 +146,8 @@ def chunk_text(text: str, chunk_size: int, chunk_overlap: int, language: str) ->
     return chunks
 
 
-
 def decode_github_blob_content(base64_text: str) -> str:
     return base64.b64decode(base64_text).decode('utf-8', errors='ignore')
-
 
 
 def parse_github_repo_url(repo_url: str) -> tuple[str, str]:
@@ -154,7 +165,6 @@ def parse_github_repo_url(repo_url: str) -> tuple[str, str]:
     if len(parts) < 2:
         raise ValueError(f'GitHub URL inválida: {repo_url}')
     return parts[0], parts[1]
-
 
 
 def estimate_token_count(text: str) -> int:

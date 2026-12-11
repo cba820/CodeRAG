@@ -18,8 +18,37 @@ class Settings(BaseSettings):
     max_context_chunks: int = 6
     chunk_size: int = 1400
     chunk_overlap: int = 200
-    include_extensions: list[str] = ['.py', '.ts', '.tsx', '.js', '.jsx', '.cs', '.go', '.java', '.kt', '.md', '.yaml', '.yml', '.json', '.sql', '.cshtml', '.html']
-    exclude_dirs: list[str] = ['.git', 'node_modules', 'dist', 'build', '.next', '.venv', 'venv', 'bin', 'obj', 'target', '__pycache__']
+    include_extensions: list[str] = [
+        '.py',
+        '.ts',
+        '.tsx',
+        '.js',
+        '.jsx',
+        '.cs',
+        '.go',
+        '.java',
+        '.kt',
+        '.md',
+        '.yaml',
+        '.yml',
+        '.json',
+        '.sql',
+        '.cshtml',
+        '.html',
+    ]
+    exclude_dirs: list[str] = [
+        '.git',
+        'node_modules',
+        'dist',
+        'build',
+        '.next',
+        '.venv',
+        'venv',
+        'bin',
+        'obj',
+        'target',
+        '__pycache__',
+    ]
     github_token: str = ''
     github_api_url: str = 'https://api.github.com'
     default_github_branch: str = 'master'

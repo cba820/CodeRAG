@@ -11,7 +11,7 @@ pythonpath = ["app"]
 addopts = "-ra --strict-markers"
 filterwarnings = [
     # qdrant-client deprecates recreate_collection(); the indexer still uses it.
-    "ignore:`recreate_collection` method is deprecated:UserWarning",
+    "ignore:`recreate_collection` method is deprecated:DeprecationWarning",
 ]
 
 [tool.ruff]

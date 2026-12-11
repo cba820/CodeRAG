@@ -1,0 +1,21 @@
+# Test and lint dependencies. Install with:
+#   python -m pip install -r requirements-dev.txt
+#
+# These are the runtime packages from app/requirements.txt that the code under
+# test imports, at the same versions, minus sentence-transformers (PyTorch).
+# The test suite replaces the embedding model with a small fake, Qdrant with
+# qdrant-client's in-memory mode and Ollama with a stub, so no services, GPU
+# or model downloads are needed.
+fastapi==0.116.1
+httpx==0.28.1
+pydantic==2.11.7
+pydantic-settings==2.10.1
+python-dotenv==1.1.1
+orjson==3.11.3
+langgraph==0.6.6
+langchain-ollama==0.3.8
+qdrant-client==1.15.1
+
+# Tooling
+pytest==9.2.0
+ruff==0.17.7
